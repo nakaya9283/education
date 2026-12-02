@@ -53,11 +53,17 @@ details.q[open] summary::after{content:""}
 .shift .pt{color:var(--sg);font-weight:700}
 /* ×2 の表 */
 table.mul{border-collapse:collapse;margin:6px auto;font-size:14px}
-table.mul td{padding:3px 6px;color:var(--tx2);white-space:nowrap}
+table.mul th{font-size:11px;color:var(--tx3);font-weight:400;padding:2px 6px;text-align:center;line-height:1.3}
+table.mul td{padding:5px 6px;color:var(--tx2);white-space:nowrap;border-top:1px solid var(--ln2);text-align:center}
 table.mul td.r{text-align:right}
 table.mul td.b{color:var(--sg);font-weight:600;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:16px}
-table.mul td.nt{font-size:11px;color:var(--tx3)}
+table.mul td.nt{font-size:11px;color:var(--tx3);border-top:none}
+table.mul td.ar{color:var(--tx3);padding:5px 2px}
 table.mul tr.cyc td{background:var(--sgb)}
+.ib{color:var(--sg);font-weight:700}
+.fr{color:var(--ex)}
+.walk{font-size:13px;color:var(--tx2);line-height:1.8;margin:4px 0 10px;padding-left:1.4em;text-indent:-1.4em}
+.walk b{color:var(--tx)}
 /* レイアウト図 */
 .layout{display:flex;gap:3px;margin:10px 0 4px}
 .layout div{border-radius:6px;padding:6px 4px;text-align:center;font-size:12px;line-height:1.4;min-width:0}
@@ -108,19 +114,33 @@ table.cmp td.v{color:var(--tx);font-weight:500}
 
 <p>重みを見て組み合わせを探すのは大変なので、ふつうは<b class="hl">「2 倍して整数部分を取り出す」</b>方法を使います。</p>
 <div class="box">
+<div class="step" style="margin-top:0"><b>1 行目をくわしく見ると…</b></div>
+<div class="walk">① 0.625 を 2 倍する → <b><span class="ib">1</span>.<span class="fr">25</span></b></div>
+<div class="walk">② 1.25 を「<span class="ib">整数部分 1</span>」と「<span class="fr">小数部分 0.25</span>」に分ける（1.25 ＝ <span class="ib">1</span> ＋ <span class="fr">0.25</span>）</div>
+<div class="walk">③ <span class="ib">整数部分の 1</span> が答えの 1 桁目。<b>書き出したら、もう使わない</b></div>
+<div class="walk">④ 残った <span class="fr">0.25</span> だけを、次の行でまた 2 倍する</div>
 <table class="mul">
-<tr><td class="r">0.625 × 2 =</td><td>1.25</td><td>→</td><td class="b">1</td></tr>
-<tr><td class="r">0.25 × 2 =</td><td>0.5</td><td>→</td><td class="b">0</td></tr>
-<tr><td class="r">0.5 × 2 =</td><td>1.0</td><td>→</td><td class="b">1</td><td class="nt">小数部が 0 になったら終わり</td></tr>
+<tr><th>今の<br>小数</th><th></th><th>2倍<br>すると</th><th>取り出す<br>整数部分</th><th>残り<br>（次の行へ）</th></tr>
+<tr><td class="r">0.625</td><td class="ar">×2→</td><td><span class="ib">1</span>.25</td><td class="b">1</td><td class="fr">0.25</td></tr>
+<tr><td class="r fr">0.25</td><td class="ar">×2→</td><td><span class="ib">0</span>.5</td><td class="b">0</td><td class="fr">0.5</td></tr>
+<tr><td class="r fr">0.5</td><td class="ar">×2→</td><td><span class="ib">1</span>.0</td><td class="b">1</td><td class="fr">0　終わり</td></tr>
 </table>
-<div class="step" style="text-align:center">上から順に並べて <b class="mono">0.101</b><sub>(2)</sub></div>
+<p class="small" style="margin:4px 0 0"><span class="fr">青い数</span>（残り）が、次の行の「今の小数」になります。残りが 0 になったら終わり。</p>
+<div class="step" style="text-align:center">取り出した整数部分を上から順に並べて <b class="mono">0.<span class="ib">101</span></b><sub>(2)</sub></div>
 </div>
 <details class="q">
-<summary>考えてみよう：なぜ「2 倍して整数部分」で次の桁がわかるの？</summary>
+<summary>考えてみよう：整数部分の 1 を取り除いてしまってよいのはなぜ？</summary>
 <div class="ans">
-2進数で 2 倍すると、小数点が 1 桁右にずれます（10進数で 10 倍すると小数点がずれるのと同じ）。<br>
-<span class="mono">0.101 × 2 = 1.01</span> → 小数点の左に出てきた <b class="hl">1</b> が、もともと小数第1位にあった数字です。<br>
-これをくり返すと、小数第2位、第3位…が順番に整数部分へ押し出されてきます。
+同じ計算を<b class="hl">2進数のまま</b>見てみましょう。2進数で 2 倍すると、小数点が 1 桁右にずれます（10進数で 10 倍すると小数点がずれるのと同じ）。
+<table class="mul">
+<tr><th>今の小数</th><th></th><th>2倍すると</th><th>取り出す</th><th>残り</th></tr>
+<tr><td class="r mono">0.<span class="ib">1</span>01</td><td class="ar">×2→</td><td class="mono"><span class="ib">1</span>.01</td><td class="b">1</td><td class="mono fr">0.01</td></tr>
+<tr><td class="r mono fr">0.01</td><td class="ar">×2→</td><td class="mono"><span class="ib">0</span>.1</td><td class="b">0</td><td class="mono fr">0.1</td></tr>
+<tr><td class="r mono fr">0.1</td><td class="ar">×2→</td><td class="mono"><span class="ib">1</span>.0</td><td class="b">1</td><td class="mono fr">0</td></tr>
+</table>
+2 倍すると、小数第1位にあった数字が小数点の左（整数部分）へ押し出されます。それが答えの 1 桁目です。<br>
+押し出された数字は<b class="hl">もう読み取り済み</b>なので取り除きます。<b class="hl">残りの 0.01 には、まだ読んでいない桁「01」がそのまま入っている</b>ので、次はこれを 2 倍すれば 2 桁目が出てきます。<br>
+10進数の表では 0.25 と書いていますが、これは 2進数の 0.01 と同じ数です（1/4 ＝ 0.25）。
 </div>
 </details>
 
@@ -268,7 +288,7 @@ function binExpand(x, maxSteps) {
     if (seen.has(key)) { cyc = seen.get(key); break; }
     seen.set(key, bits.length);
     const d2 = n * 2n, b = d2 >= D ? 1 : 0;
-    steps.push({ from: fmtDec(n, k), to: fmtDec(d2, k), b });
+    steps.push({ from: fmtDec(n, k), to: fmtDec(d2, k), rest: fmtDec(d2 - (b ? D : 0n), k), b });
     bits.push(b);
     n = d2 - (b ? D : 0n);
   }
@@ -405,10 +425,13 @@ function conv() {
   // ①
   h += `<div class="step"><b>① 2進数にする</b>（${x.neg ? '符号はあとで考え、' : ''}整数部分 ${(x.N / x.D).toString()} → <span class="mono">${ex.intBin}</span>）</div>`;
   if (ex.steps.length) {
-    h += '<table class="mul">';
+    h += '<table class="mul"><tr><th>今の<br>小数</th><th></th><th>2倍<br>すると</th><th>取り出す<br>整数部分</th><th>残り<br>（次の行へ）</th></tr>';
     ex.steps.forEach((st, i) => {
       const cls = ex.cyc >= 0 && i === ex.cyc ? ' class="cyc"' : '';
-      h += `<tr${cls}><td class="r">${st.from} × 2 =</td><td>${st.to}</td><td>→</td><td class="b">${st.b}</td></tr>`;
+      const dot = st.to.indexOf('.');
+      const to = dot < 0 ? `<span class="ib">${st.to}</span>.0` : `<span class="ib">${st.to.slice(0, dot)}</span>${st.to.slice(dot)}`;
+      const rest = st.rest === '0' ? '0　終わり' : st.rest;
+      h += `<tr${cls}><td class="r${i ? ' fr' : ''}">${st.from}</td><td class="ar">×2→</td><td>${to}</td><td class="b">${st.b}</td><td class="fr">${rest}</td></tr>`;
     });
     if (ex.cyc >= 0) h += `<tr><td class="r" colspan="5" style="text-align:center">${ex.last} に戻った → <b>以下くり返し</b>（色つきの行から）</td></tr>`;
     else if (!ex.end) h += `<tr><td colspan="5" style="text-align:center">…（まだ続く）</td></tr>`;
