@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>補数と負の数の表現</title>
+<style>
+:root{--bg:#fff;--card:#f4f3ee;--tx:#1f1f1e;--tx2:#5f5e5a;--tx3:#888780;--ln:#b4b2a9;--ln2:#d3d1c7;--pos:#378ADD;--neg:#D85A30}
+@media(prefers-color-scheme:dark){:root{--bg:#1f1f1e;--card:#2c2c2a;--tx:#f1efe8;--tx2:#b4b2a9;--tx3:#888780;--ln:#5f5e5a;--ln2:#444441}}
+body{margin:0;padding:16px;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+.wrap{max-width:460px;margin:0 auto}
+h1{font-size:18px;font-weight:500;margin:0 0 4px}
+h2{font-size:15px;font-weight:500;color:var(--tx);margin:28px 0 4px;border-top:1px solid var(--ln2);padding-top:20px}
+p{font-size:13px;line-height:1.7;color:var(--tx2);margin:6px 0}
+.hl{color:var(--tx);font-weight:500}
+.pos{color:var(--pos)}
+.neg{color:var(--neg)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.formula{font-size:15px;text-align:center;background:var(--card);border-radius:8px;padding:10px;margin:8px 0;line-height:1.7}
+.summary{background:var(--card);border-radius:8px;padding:12px 14px;font-size:13px;line-height:1.8;color:var(--tx2);margin-top:8px}
+.summary b{color:var(--tx)}
+svg{display:block;width:100%;max-width:400px;margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.s{font-size:12px;fill:var(--tx2)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.m{background:var(--card);border-radius:8px;padding:8px 10px}
+.m .l{font-size:11px;color:var(--tx2)}
+.m .v{font-size:16px;font-weight:500}
+.ctrl{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:10px 0}
+.ctrl .lab{font-size:13px;color:var(--tx2)}
+button{font:inherit;font-size:14px;color:var(--tx);background:var(--card);border:1px solid var(--ln2);border-radius:6px;padding:6px 12px;cursor:pointer}
+button:active{background:var(--ln2)}
+.stepper{display:inline-flex;align-items:center;gap:6px}
+.stepper .val{min-width:2.2em;text-align:center;font-weight:500;font-size:15px}
+.legend{font-size:11px;color:var(--tx3);text-align:center;margin:2px 0 8px;line-height:1.6}
+details{background:var(--card);border-radius:8px;margin:10px 0;font-size:13px;color:var(--tx2);line-height:1.7}
+details summary{cursor:pointer;padding:10px 14px;color:var(--tx);font-weight:500;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"▶";display:inline-block;font-size:10px;margin-right:6px;transition:transform .15s;color:var(--tx3)}
+details[open] summary::before{transform:rotate(90deg)}
+details .ans{padding:0 14px 12px}
+details.q summary::after{content:"（タップで答え）";font-weight:400;font-size:11px;color:var(--tx3);margin-left:4px}
+details.q[open] summary::after{content:""}
+table.calc{border-collapse:collapse;margin:8px auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+table.calc td{width:1.35em;text-align:center;font-size:18px;padding:1px 0;color:var(--tx)}
+table.calc td.lb{width:auto;min-width:1.5em;font-size:14px;color:var(--tx2);padding-right:6px;text-align:right;font-family:system-ui,sans-serif}
+table.calc td.nt{width:auto;font-size:12px;color:var(--tx3);padding-left:10px;text-align:left;font-family:system-ui,sans-serif;white-space:nowrap}
+table.calc tr.carry td{font-size:11px;color:var(--neg);height:12px}
+table.calc tr.res td{border-top:1.5px solid var(--tx2)}
+table.calc tr.res td.lb,table.calc tr.res td.nt{border-top:none}
+table.calc td.chg{color:var(--neg);font-weight:600}
+table.calc td.drop{color:var(--tx3);text-decoration:line-through}
+.box{background:var(--card);border-radius:8px;padding:10px 12px;margin:10px 0}
+.step{font-size:13px;color:var(--tx2);line-height:1.7;margin:8px 0 2px}
+.step b{color:var(--tx)}
+.bits{display:flex;justify-content:center;gap:8px;margin:10px 0 2px}
+.bits button{width:52px;height:52px;font-size:24px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:0}
+.bits button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.wts{display:flex;justify-content:center;gap:8px;font-size:12px;color:var(--tx3)}
+.wts span{width:54px;text-align:center}
+.wts span.first{color:var(--neg);font-weight:600}
+table.cmp{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
+table.cmp td{padding:7px 8px;border-bottom:1px solid var(--ln2);color:var(--tx2)}
+table.cmp td.v{text-align:right;color:var(--tx);font-weight:500;font-size:15px;white-space:nowrap}
+table.cmp tr.main td{background:var(--card)}
+table.cmp .warn{color:var(--neg);font-size:11px;font-weight:400}
+.ex{counter-reset:ex}
+.ex details summary{font-weight:400}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>補数と負の数の表現</h1>
+<p>コンピュータは「−」の記号を使わずに、どうやって負の数を表しているのでしょうか。手順を暗記するのではなく、<b class="hl">なぜ「反転して＋1」なのか</b>を自分で導けるようになることが目標です。このページではすべて <b class="hl">4ビット</b>で考えます。</p>
+
+<!-- ===== 1 ===== -->
+<h2>1. コンピュータには「−」がない</h2>
+<p>使えるのは 0 と 1 だけです。4ビットなら 0000〜1111 の <b class="hl">16通り</b>しかありません。負の数を表すには、この16通りのうちどれを「負の数」として使うか、ルールを決める必要があります。</p>
+<p>まず思いつくのは「先頭のビットを符号にする（0なら＋、1なら−）」という方法です。これを<b class="hl">符号＋絶対値</b>方式と呼びます。</p>
+<div class="formula mono">+3 = <span class="pos">0</span>011　　−3 = <span class="neg">1</span>011</div>
+<details class="q">
+<summary>考えてみよう：この方式で 3 + (−2) を、ふつうの2進数の足し算で計算すると？</summary>
+<div class="ans">
+<table class="calc"><tr><td class="lb"></td><td>0</td><td>0</td><td>1</td><td>1</td><td class="nt">+3</td></tr>
+<tr><td class="lb">+</td><td>1</td><td>0</td><td>1</td><td>0</td><td class="nt">−2</td></tr>
+<tr class="res"><td class="lb"></td><td>1</td><td>1</td><td>0</td><td>1</td><td class="nt">→ −5 ✗</td></tr></table>
+正しい答えは 1 なのに、−5 になってしまいます。さらに、0000（+0）と 1000（−0）という<b class="hl">2種類の0</b>ができてしまう問題もあります。<br>
+欲しいのは、<b class="hl">ふつうの足し算をそのまま使っても正しい答えが出る表し方</b>です。
+</div>
+</details>
+
+<!-- ===== 2 ===== -->
+<h2>2. 0000 から 1 を引いたら？</h2>
+<p>車の走行距離メーター（3桁）を 000 から 1 つ巻き戻すと、<span class="hl">999</span> になります。2進数でも同じことを考えてみましょう。</p>
+<details class="q">
+<summary>考えてみよう：4ビットの 0000 から 1 を引くと、何になる？</summary>
+<div class="ans">
+一番下の桁から繰り下がりが左へずっと続き、4ビットの外まで借りに行きます。4ビットの中に残るのは <b class="hl mono">1111</b> です。<br>
+逆に、1111 に 1 を足してみると…
+<table class="calc"><tr class="carry"><td class="lb"></td><td>1</td><td>1</td><td>1</td><td>1</td><td></td></tr>
+<tr><td class="lb"></td><td></td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td class="lb">+</td><td></td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+<tr class="res"><td class="lb"></td><td class="drop">1</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></table>
+4ビットに入りきらない先頭の 1 は捨てられるので、結果は <b class="hl mono">0000</b> です。<br>
+「1 を足すと 0 になる数」なので、<b class="hl">1111 を −1 とみなす</b>と、ふつうの足し算でつじつまが合います。
+</div>
+</details>
+<p>つまり 4ビットの世界は、<b class="hl">16 で一周して元に戻る時計</b>のようなものです。</p>
+
+<!-- ===== 3 ===== -->
+<h2>3. 時計で見る 4ビットの世界</h2>
+<p>16通りのビット列を円に並べました。右回りが「＋1」、左回りが「−1」です。0 から左回りに戻った位置を −1, −2, … と読むことにします。ボタンで動かすか、円上の点をタップしてください。</p>
+<svg id="clock1" viewBox="0 0 360 340"></svg>
+<div class="legend">外側：ビット列　／　<span class="pos">青</span>・<span class="neg">オレンジ</span>：2の補数で読んだ値　／　灰色：符号なしで読んだ値<br>オレンジの点線＝正と負の境目</div>
+<div class="ctrl"><button id="c1m">◀ −1</button><button id="c1p">＋1 ▶</button></div>
+<div class="grid">
+<div class="m"><div class="l">ビット列</div><div class="v mono" id="c1bits">-</div></div>
+<div class="m"><div class="l">符号なしで読むと</div><div class="v" id="c1u">-</div></div>
+<div class="m"><div class="l">2の補数で読むと</div><div class="v" id="c1s">-</div></div>
+</div>
+<p>円をちょうど半分に分けて、0〜7 を正、残りの半分を −8〜−1 としています。こうすると<b class="hl">負の数は必ず先頭ビットが 1</b> になるので、先頭を見れば符号がわかります。この表し方を<b class="hl">2の補数表現</b>といいます。</p>
+<details class="q">
+<summary>考えてみよう：同じ場所にある「符号なしの値」と「負の値」の差は、いつもいくつ？</summary>
+<div class="ans">
+1111 は 15 と −1、1000 は 8 と −8。差はいつも <b class="hl">16</b>（ちょうど一周分）です。<br>
+つまり <b class="hl">−x の位置は「16 − x」の位置</b>と同じです。これが次の節のカギになります。
+</div>
+</details>
+
+<!-- ===== 4 ===== -->
+<h2>4. −x のビット列を計算で求める</h2>
+<p>前の節から、−x を表すビット列は <b class="hl">16 − x</b>（2進数で 10000 − x）を計算すれば求められます。ただし 10000 からの引き算は繰り下がりが続いて面倒です。そこで、次のように 2 段階に分けます。</p>
+<div class="formula">16 − x ＝ <span class="neg">(15 − x)</span> ＋ 1</div>
+<p>15 は 2進数で <span class="mono hl">1111</span> です。1111 から引くと、どの桁も「1−0＝1」か「1−1＝0」になるので<b class="hl">繰り下がりが起きません</b>。結果は<b class="hl">各ビットを反転したもの</b>になります。</p>
+<div class="ctrl"><span class="lab">x =</span><span class="stepper"><button id="xm">−</button><span class="val" id="xv">5</span><button id="xp">＋</button></span></div>
+<div class="box">
+<div class="step"><b>① 1111 − x</b>（＝ビット反転）→ <b>1の補数</b></div>
+<table class="calc" id="t1"></table>
+<div class="step"><b>② さらに ＋1</b> → <b>2の補数</b>（＝16 − x）</div>
+<table class="calc" id="t2"></table>
+<div class="step"><b>③ 確かめ：x ＋ (2の補数)</b></div>
+<table class="calc" id="t3"></table>
+<div class="step" id="xmsg"></div>
+</div>
+<div class="summary">
+<b>補数</b>とは「ある数にするために<b>補う</b>数」のことです。<br>
+・<b>1の補数</b>：足すと 1111 になる数 → <b>ビットを反転</b>するだけ<br>
+・<b>2の補数</b>：足すと 1 0000（桁が1つ上がる数）になる数 → <b>反転して＋1</b><br>
+2の補数を足すと桁あふれで 0000 になります。だから <b>2の補数は「−x」として使えます</b>。<br>
+<span style="font-size:12px">（10進数でも同じです。999 − 375 = 624 は繰り下がりなしで計算でき、+1 した 625 を 375 に足すと 1000 になります）</span>
+</div>
+
+<!-- ===== 5 ===== -->
+<h2>5. ビット列の読み方をくらべる</h2>
+<p>同じビット列でも、どのルールで読むかによって値が変わります。ビットをタップして切り替えてみましょう。</p>
+<div class="bits" id="bits"></div>
+<div class="wts"><span class="first">−8</span><span>4</span><span>2</span><span>1</span></div>
+<p style="text-align:center;font-size:12px;margin-top:2px">↑2の補数表現での各ビットの重み</p>
+<table class="cmp">
+<tr><td>符号なし</td><td class="v" id="r_u"></td></tr>
+<tr><td>符号＋絶対値</td><td class="v" id="r_sm"></td></tr>
+<tr><td>1の補数表現</td><td class="v" id="r_1c"></td></tr>
+<tr class="main"><td>2の補数表現</td><td class="v" id="r_2c"></td></tr>
+</table>
+<div class="formula" id="wcalc" style="font-size:14px"></div>
+<p>2の補数表現は、<b class="hl">先頭ビットの重みを 8 ではなく −8 と考える</b>と直接読めます。先頭が 1 のビット列は、符号なしで読んだ値より 16 小さいからです（8 − 16 = −8）。</p>
+<p>符号＋絶対値や1の補数表現では「−0」ができてしまいますが、2の補数表現では <b class="hl">0 は 0000 の1つだけ</b>です。その分、表せる範囲が −8〜7 と1つ広くなります。</p>
+
+<!-- ===== 6 ===== -->
+<h2>6. 引き算は「2の補数を足す」</h2>
+<p>A − B ＝ A ＋ (−B) です。−B は「B の2の補数」なので、コンピュータは<b class="hl">反転と足し算だけで引き算ができます</b>。引き算専用の回路はいりません。</p>
+<div class="ctrl">
+<span class="lab">A =</span><span class="stepper"><button id="am">−</button><span class="val" id="av">3</span><button id="ap">＋</button></span>
+<span class="lab" style="margin-left:8px">B =</span><span class="stepper"><button id="bm">−</button><span class="val" id="bv">5</span><button id="bp">＋</button></span>
+</div>
+<div class="box">
+<div class="step" id="s1"></div>
+<div class="step"><b>② A ＋ (Bの2の補数)</b></div>
+<table class="calc" id="t4"></table>
+<div class="step" id="s3"></div>
+<div class="step" id="s4"></div>
+</div>
+<svg id="clock2" viewBox="0 0 360 340"></svg>
+<div class="legend"><span class="neg">実線</span>：A から右回りに「16 − B」歩進む　／　点線：A から B 歩戻る<br>どちらも同じ場所に着く ＝ 2の補数を足すことは B を引くことと同じ</div>
+
+<!-- ===== 7 ===== -->
+<h2>7. あふれ（オーバーフロー）に注意</h2>
+<p>4ビットの2の補数表現で表せるのは <b class="hl">−8〜7</b> だけです。時計を見ると、7 の次（右回りに1つ先）は −8 になっています。</p>
+<details class="q">
+<summary>考えてみよう：4ビットで 5 ＋ 4 を計算すると？</summary>
+<div class="ans">
+<table class="calc"><tr><td class="lb"></td><td>0</td><td>1</td><td>0</td><td>1</td><td class="nt">5</td></tr>
+<tr><td class="lb">+</td><td>0</td><td>1</td><td>0</td><td>0</td><td class="nt">4</td></tr>
+<tr class="res"><td class="lb"></td><td class="chg">1</td><td>0</td><td>0</td><td>1</td><td class="nt">→ −7 ✗</td></tr></table>
+答えの 9 は 7 を超えているので、正と負の境目を越えて −7 になってしまいます。これが<b class="hl">オーバーフロー</b>です。<br>
+<b class="hl">正＋正 なのに負</b>になったら（あるいは 負＋負 なのに正になったら）、オーバーフローが起きたとわかります。
+</div>
+</details>
+<p>ビット数を増やせば一周が大きくなります。8ビットなら 256 で一周し、表せる範囲は <b class="hl">−128〜127</b> です（n ビットなら −2<sup>n−1</sup>〜2<sup>n−1</sup>−1）。</p>
+
+<!-- ===== 8 ===== -->
+<h2>まとめ</h2>
+<div class="summary">
+・nビットの数は <b>2<sup>n</sup> で一周する時計</b>（4ビットなら16）<br>
+・−x は「0 から x 戻った位置」＝ <b>2<sup>n</sup> − x</b><br>
+・2<sup>n</sup> − x ＝ (1…1 − x) ＋ 1 ＝ <b>反転して＋1</b>（これが2の補数）<br>
+・2の補数表現では先頭ビットが符号を表し、<b>0 は1種類だけ</b><br>
+・<b>A − B ＝ A ＋ (Bの2の補数)</b>。あふれた桁は捨てる<br>
+・表せる範囲を超えると<b>オーバーフロー</b>する
+</div>
+
+<h2>練習問題</h2>
+<div class="ex">
+<details><summary>問1　4ビットの2の補数表現で −3 を表しなさい。</summary>
+<div class="ans">3 = 0011 → 反転 1100 → ＋1 → <b class="hl mono">1101</b><br>（確かめ：0011 + 1101 = 1 0000 → 0000）</div></details>
+<details><summary>問2　4ビットの2の補数表現 1010 は10進数でいくつ？</summary>
+<div class="ans">重みで読む：−8 + 2 = <b class="hl">−6</b><br>（別解：反転 0101 → ＋1 → 0110 = 6 なので、もとの数は −6）</div></details>
+<details><summary>問3　8ビットの2の補数表現で −20 を表しなさい。</summary>
+<div class="ans">20 = 00010100 → 反転 11101011 → ＋1 → <b class="hl mono">11101100</b><br>（8ビットは256で一周：256 − 20 = 236 = 11101100 でも確かめられます）</div></details>
+<details><summary>問4　4ビットで 6 − 2 を、2の補数を使って計算しなさい。</summary>
+<div class="ans">2 = 0010 → 2の補数 1110<br>0110 + 1110 = <span class="mono">1 0100</span> → あふれた1を捨てて <b class="hl mono">0100</b> = 4</div></details>
+<details><summary>問5　4ビットの2の補数表現で 6 + 3 を計算するとどうなる？</summary>
+<div class="ans">0110 + 0011 = 1001 → −7 になってしまう。<br>正＋正なのに負になったので<b class="hl">オーバーフロー</b>（答えの 9 は −8〜7 の範囲外）。</div></details>
+<details><summary>問6　負の数の表し方として、2の補数表現が広く使われている理由を説明しなさい。</summary>
+<div class="ans">・ふつうの足し算の回路で、正負が混ざった計算も正しくできる（引き算も「2の補数を足す」で済む）<br>・0 の表し方が 1 通りだけで、むだがない</div></details>
+</div>
+
+</div>
+
+<script>
+const N = 16, CX = 180, CY = 170;
+const bin = n => n.toString(2).padStart(4, '0');
+const sgn = n => n >= 8 ? n - 16 : n;
+const fmt = n => n < 0 ? '−' + (-n) : String(n);
+const col = n => n >= 8 ? 'var(--neg)' : 'var(--pos)';
+const ang = i => (-90 + i * 22.5) * Math.PI / 180;
+const pt = (i, r) => [CX + r * Math.cos(ang(i)), CY + r * Math.sin(ang(i))];
+const bit = (n, i) => (n >> i) & 1;
+
+/* ---------- 時計 ---------- */
+function arcPath(r, from, steps, dir) {
+  if (steps <= 0) return '';
+  let [x, y] = pt(from, r), d = `M${x.toFixed(1)},${y.toFixed(1)}`, cur = from;
+  while (steps > 0) {
+    const k = Math.min(steps, 8);
+    cur += dir * k;
+    [x, y] = pt(cur, r);
+    d += ` A${r},${r} 0 0 ${dir > 0 ? 1 : 0} ${x.toFixed(1)},${y.toFixed(1)}`;
+    steps -= k;
+  }
+  return d;
+}
+function renderClock(svg, o) {
+  let s = '';
+  if (o.defs) s += `<defs>${o.defs}</defs>`;
+  s += `<circle cx="${CX}" cy="${CY}" r="118" fill="none" stroke="var(--ln2)" stroke-width="1"/>`;
+  // 正負の境目
+  let [x1, y1] = pt(7.5, 56), [x2, y2] = pt(7.5, 162);
+  s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--neg)" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+  [x1, y1] = pt(-0.5, 56); [x2, y2] = pt(-0.5, 162);
+  s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--ln)" stroke-width="1" stroke-dasharray="2 3"/>`;
+  if (o.extra) s += o.extra;
+  for (let i = 0; i < N; i++) {
+    const on = o.sel === i;
+    const [bx, by] = pt(i, 148), [nx, ny] = pt(i, 118), [sx, sy] = pt(i, 92), [ux, uy] = pt(i, 70);
+    s += `<text x="${bx}" y="${by + 4}" text-anchor="middle" class="mono" style="font-size:11px;fill:${on ? 'var(--tx)' : 'var(--tx2)'};font-weight:${on ? 700 : 400}">${bin(i)}</text>`;
+    if (o.ring === i) s += `<circle cx="${nx}" cy="${ny}" r="11" fill="none" stroke="var(--tx)" stroke-width="1.5"/>`;
+    s += `<circle cx="${nx}" cy="${ny}" r="${on ? 8 : 5}" fill="${col(i)}"/>`;
+    s += `<text x="${sx}" y="${sy + 4.5}" text-anchor="middle" style="font-size:13px;font-weight:600;fill:${col(i)}">${fmt(sgn(i))}</text>`;
+    s += `<text x="${ux}" y="${uy + 3.5}" text-anchor="middle" style="font-size:10px;fill:var(--tx3)">${i}</text>`;
+  }
+  if (o.center) s += o.center;
+  if (o.tap) for (let i = 0; i < N; i++) {
+    const [nx, ny] = pt(i, 118);
+    s += `<circle data-i="${i}" cx="${nx}" cy="${ny}" r="18" fill="transparent" style="cursor:pointer"/>`;
+  }
+  svg.innerHTML = s;
+}
+
+/* ---------- 3. 時計 ---------- */
+const clock1 = document.getElementById('clock1');
+let cur = 0;
+function upd1() {
+  renderClock(clock1, {
+    sel: cur, tap: true,
+    center: `<text x="${CX}" y="${CY - 2}" text-anchor="middle" class="mono" style="font-size:22px;font-weight:600;fill:var(--tx)">${bin(cur)}</text>
+             <text x="${CX}" y="${CY + 18}" text-anchor="middle" class="s">いまの位置</text>`
+  });
+  document.getElementById('c1bits').textContent = bin(cur);
+  document.getElementById('c1u').textContent = cur;
+  const v = document.getElementById('c1s');
+  v.textContent = fmt(sgn(cur)); v.style.color = col(cur);
+}
+clock1.addEventListener('click', e => {
+  const i = e.target.getAttribute('data-i');
+  if (i !== null) { cur = +i; upd1(); }
+});
+document.getElementById('c1m').onclick = () => { cur = (cur + 15) % 16; upd1(); };
+document.getElementById('c1p').onclick = () => { cur = (cur + 1) % 16; upd1(); };
+upd1();
+
+/* ---------- 計算表 ---------- */
+function row(label, cells, cls, note) {
+  return `<tr${cls ? ` class="${cls}"` : ''}><td class="lb">${label}</td>${cells.map(c =>
+    typeof c === 'object' ? `<td class="${c.c}">${c.t}</td>` : `<td>${c}</td>`).join('')}<td class="nt">${note || ''}</td></tr>`;
+}
+// 4ビット加算（5列：あふれ列＋4桁）
+function addTable(a, b, na, nb, nres) {
+  const c = [0];
+  for (let i = 0; i < 4; i++) c[i + 1] = (bit(a, i) + bit(b, i) + c[i]) >> 1;
+  const sum = (a + b) % 16;
+  const carry = [4, 3, 2, 1].map(j => c[j] ? '1' : '').concat(['']);
+  const bitsOf = n => [3, 2, 1, 0].map(i => String(bit(n, i)));
+  return row('', carry, 'carry') +
+    row('', [''].concat(bitsOf(a)), '', na) +
+    row('+', [''].concat(bitsOf(b)), '', nb) +
+    row('', [c[4] ? { c: 'drop', t: '1' } : ''].concat(bitsOf(sum)), 'res', nres(sum, c[4]));
+}
+
+/* ---------- 4. 補数を求める ---------- */
+let x = 5;
+function upd4() {
+  document.getElementById('xv').textContent = x;
+  const inv = 15 - x, tc = 16 - x;
+  const bx = [3, 2, 1, 0].map(i => String(bit(x, i)));
+  const binv = [3, 2, 1, 0].map(i => ({ c: 'chg', t: String(bit(inv, i)) }));
+  document.getElementById('t1').innerHTML =
+    row('', ['1', '1', '1', '1'], '', '15') +
+    row('−', bx, '', `x = ${x}`) +
+    row('', binv, 'res', `${15 - x}（各桁が反転）`);
+  document.getElementById('t2').innerHTML = addTable(inv, 1, String(inv), '', (s) => `${tc} ＝ 16 − ${x}`);
+  document.getElementById('t3').innerHTML = addTable(x, tc, `x = ${x}`, `2の補数`, () => '→ 0000');
+  document.getElementById('xmsg').innerHTML =
+    `4ビットからあふれた 1 を捨てると <b>0000</b>。だから <span class="mono hl">${bin(tc)}</span> は <b class="neg">−${x}</b> として使えます（時計で ${bin(tc)} の位置を確かめてみよう）。`;
+}
+document.getElementById('xm').onclick = () => { if (x > 1) { x--; upd4(); } };
+document.getElementById('xp').onclick = () => { if (x < 7) { x++; upd4(); } };
+upd4();
+
+/* ---------- 5. ビット列の読み方 ---------- */
+let bv = 0b1011;
+const bitsEl = document.getElementById('bits');
+function upd5() {
+  bitsEl.innerHTML = [3, 2, 1, 0].map(i =>
+    `<button data-b="${i}" class="${bit(bv, i) ? 'on' : ''}">${bit(bv, i)}</button>`).join('');
+  const neg = bit(bv, 3), mag = bv & 7;
+  const warn = ' <span class="warn">（0が2つ目）</span>';
+  document.getElementById('r_u').textContent = bv;
+  document.getElementById('r_sm').innerHTML = neg ? (mag ? fmt(-mag) : '−0' + warn) : mag;
+  document.getElementById('r_1c').innerHTML = neg ? (bv === 15 ? '−0' + warn : fmt(-(15 - bv))) : bv;
+  const r2 = document.getElementById('r_2c');
+  r2.textContent = fmt(sgn(bv)); r2.style.color = col(bv);
+  const terms = [];
+  if (bit(bv, 3)) terms.push('<span class="neg">(−8)</span>');
+  [4, 2, 1].forEach((w, k) => { if (bit(bv, 2 - k)) terms.push(String(w)); });
+  document.getElementById('wcalc').innerHTML =
+    `2の補数として読む：${terms.length ? terms.join(' ＋ ') : '0'} ＝ <b style="color:${col(bv)}">${fmt(sgn(bv))}</b>`;
+}
+bitsEl.addEventListener('click', e => {
+  const b = e.target.getAttribute('data-b');
+  if (b !== null) { bv ^= 1 << +b; upd5(); }
+});
+upd5();
+
+/* ---------- 6. 減算 ---------- */
+let A = 3, B = 5;
+const clock2 = document.getElementById('clock2');
+const DEFS = `<marker id="arN" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#D85A30"/></marker>
+<marker id="arG" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#888780"/></marker>`;
+function upd6() {
+  document.getElementById('av').textContent = A;
+  document.getElementById('bv').textContent = B;
+  const nb = 16 - B, res = (A + nb) % 16, ovf = A + nb >= 16;
+  document.getElementById('s1').innerHTML =
+    `<b>① B の2の補数を作る</b>：B = <span class="mono">${bin(B)}</span> → 反転 <span class="mono">${bin(15 - B)}</span> → ＋1 → <span class="mono hl">${bin(nb)}</span>（＝ −${B}）`;
+  document.getElementById('t4').innerHTML = addTable(A, nb, `A = ${A}`, `−${B}`, () => '');
+  document.getElementById('s3').innerHTML = ovf
+    ? `<b>③</b> 4ビットからあふれた 1 は捨てる → <span class="mono hl">${bin(res)}</span>`
+    : `<b>③</b> あふれはない → <span class="mono hl">${bin(res)}</span>`;
+  document.getElementById('s4').innerHTML =
+    `<b>④ 2の補数として読む</b>：<span class="mono">${bin(res)}</span> ＝ <b style="color:${col(res)}">${fmt(sgn(res))}</b>　（${A} − ${B} ＝ ${fmt(A - B)} ✓）`;
+  const extra =
+    `<path d="${arcPath(131, A, nb, 1)}" fill="none" stroke="#D85A30" stroke-width="2" marker-end="url(#arN)"/>` +
+    `<path d="${arcPath(106, A, B, -1)}" fill="none" stroke="#888780" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arG)"/>`;
+  renderClock(clock2, {
+    sel: res, ring: A, defs: DEFS, extra,
+    center: `<text x="${CX}" y="${CY - 2}" text-anchor="middle" style="font-size:16px;font-weight:600;fill:var(--tx)">${A} − ${B} ＝ ${fmt(A - B)}</text>
+             <text x="${CX}" y="${CY + 18}" text-anchor="middle" class="s">○：A　●：答え</text>`
+  });
+}
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+document.getElementById('am').onclick = () => { A = clamp(A - 1, 0, 7); upd6(); };
+document.getElementById('ap').onclick = () => { A = clamp(A + 1, 0, 7); upd6(); };
+document.getElementById('bm').onclick = () => { B = clamp(B - 1, 1, 7); upd6(); };
+document.getElementById('bp').onclick = () => { B = clamp(B + 1, 1, 7); upd6(); };
+upd6();
+</script>
+</body>
+</html>
