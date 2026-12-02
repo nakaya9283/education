@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>浮動小数点数の表現</title>
+<style>
+:root{--bg:#fff;--card:#f4f3ee;--tx:#1f1f1e;--tx2:#5f5e5a;--tx3:#888780;--ln:#b4b2a9;--ln2:#d3d1c7;--sg:#D85A30;--ex:#378ADD;--mt:#1D9E75;--sgb:rgba(216,90,48,.13);--exb:rgba(55,138,221,.13);--mtb:rgba(29,158,117,.13)}
+@media(prefers-color-scheme:dark){:root{--bg:#1f1f1e;--card:#2c2c2a;--tx:#f1efe8;--tx2:#b4b2a9;--tx3:#888780;--ln:#5f5e5a;--ln2:#444441;--sgb:rgba(216,90,48,.22);--exb:rgba(55,138,221,.22);--mtb:rgba(29,158,117,.22)}}
+body{margin:0;padding:16px;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+.wrap{max-width:460px;margin:0 auto}
+h1{font-size:18px;font-weight:500;margin:0 0 4px}
+h2{font-size:15px;font-weight:500;color:var(--tx);margin:28px 0 4px;border-top:1px solid var(--ln2);padding-top:20px}
+p{font-size:13px;line-height:1.7;color:var(--tx2);margin:6px 0}
+.hl{color:var(--tx);font-weight:500}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.fs{color:var(--sg)}.fe{color:var(--ex)}.fm{color:var(--mt)}
+.formula{font-size:15px;text-align:center;background:var(--card);border-radius:8px;padding:10px;margin:8px 0;line-height:1.7}
+.summary{background:var(--card);border-radius:8px;padding:12px 14px;font-size:13px;line-height:1.8;color:var(--tx2);margin-top:8px}
+.summary b{color:var(--tx)}
+.ctrl{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:10px 0}
+.ctrl .lab{font-size:13px;color:var(--tx2)}
+button{font:inherit;font-size:14px;color:var(--tx);background:var(--card);border:1px solid var(--ln2);border-radius:6px;padding:6px 12px;cursor:pointer;touch-action:manipulation}
+button:active{background:var(--ln2)}
+.seg{display:inline-flex;border:1px solid var(--ln2);border-radius:8px;overflow:hidden}
+.seg button{border:none;border-radius:0;font-size:13px;padding:7px 12px}
+.seg button.on{background:var(--tx);color:var(--bg)}
+.small{font-size:11px;color:var(--tx3);text-align:center;margin:2px 0 8px;line-height:1.6}
+details{background:var(--card);border-radius:8px;margin:10px 0;font-size:13px;color:var(--tx2);line-height:1.7}
+details summary{cursor:pointer;padding:10px 14px;color:var(--tx);font-weight:500;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"▶";display:inline-block;font-size:10px;margin-right:6px;transition:transform .15s;color:var(--tx3)}
+details[open] summary::before{transform:rotate(90deg)}
+details .ans{padding:0 14px 12px}
+details.q summary::after{content:"（タップで答え）";font-weight:400;font-size:11px;color:var(--tx3);margin-left:4px}
+details.q[open] summary::after{content:""}
+.ex details summary{font-weight:400}
+.box{background:var(--card);border-radius:8px;padding:10px 12px;margin:10px 0}
+.step{font-size:13px;color:var(--tx2);line-height:1.7;margin:8px 0 2px}
+.step b{color:var(--tx)}
+.step:first-child{margin-top:0}
+/* 1. 小数ビット */
+.fbits{display:flex;justify-content:center;align-items:flex-end;gap:8px;margin:10px 0 2px}
+.fbits .pre{font-size:30px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;line-height:52px;color:var(--tx2)}
+.fbits button{width:52px;height:52px;font-size:24px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:0}
+.fbits button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.wts{display:flex;justify-content:center;gap:8px;font-size:11px;color:var(--tx3)}
+.wts span{width:54px;text-align:center;line-height:1.4}
+.wts span.pre{width:36px}
+.ok{color:var(--mt);font-weight:600}
+/* 2. 小数点移動 */
+.shift{font-size:26px;letter-spacing:.04em}
+.shift .pt{color:var(--sg);font-weight:700}
+/* ×2 の表 */
+table.mul{border-collapse:collapse;margin:6px auto;font-size:14px}
+table.mul td{padding:3px 6px;color:var(--tx2);white-space:nowrap}
+table.mul td.r{text-align:right}
+table.mul td.b{color:var(--sg);font-weight:600;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:16px}
+table.mul td.nt{font-size:11px;color:var(--tx3)}
+table.mul tr.cyc td{background:var(--sgb)}
+/* レイアウト図 */
+.layout{display:flex;gap:3px;margin:10px 0 4px}
+.layout div{border-radius:6px;padding:6px 4px;text-align:center;font-size:12px;line-height:1.4;min-width:0}
+.layout .s{background:var(--sgb);color:var(--sg);flex:0 0 54px}
+.layout .e{background:var(--exb);color:var(--ex)}
+.layout .m{background:var(--mtb);color:var(--mt)}
+.layout b{display:block;font-size:13px}
+.bstr{font-size:15px;word-break:break-all;line-height:1.6}
+.bstr span{margin-right:5px}
+.big{font-size:16px;text-align:center;margin:8px 0;line-height:1.6}
+table.cmp{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
+table.cmp td,table.cmp th{padding:6px 6px;border-bottom:1px solid var(--ln2);color:var(--tx2);text-align:left;font-weight:400}
+table.cmp th{color:var(--tx3);font-size:11px}
+table.cmp td.v{color:var(--tx);font-weight:500}
+/* 変換器 */
+.inrow{display:flex;gap:8px;justify-content:center;margin:10px 0 6px}
+.inrow input{font:inherit;font-size:18px;width:9em;padding:6px 10px;border:1px solid var(--ln);border-radius:6px;background:var(--bg);color:var(--tx);text-align:right}
+.presets{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 10px}
+.presets button{font-size:13px;padding:4px 10px}
+.err{color:var(--sg)}
+.rep{text-decoration:overline}
+/* 復元 */
+.dbits{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:2px;margin:10px 0 2px}
+.dbits button{padding:0;height:34px;font-size:15px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:none;border-radius:4px;min-width:0}
+.dbits button.s{background:var(--sgb);color:var(--sg)}
+.dbits button.e{background:var(--exb);color:var(--ex)}
+.dbits button.m{background:var(--mtb);color:var(--mt)}
+.dbits button.on{color:#fff;font-weight:700}
+.dbits button.s.on{background:var(--sg)}
+.dbits button.e.on{background:var(--ex)}
+.dbits button.m.on{background:var(--mt)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>浮動小数点数の表現（IEEE 754）</h1>
+<p>コンピュータは 0.625 や 3.14 のような小数を、0 と 1 だけでどう記録しているのでしょうか。このページでは <b class="hl">0.625</b> を例に、ビット列になるまでの手順を 1 つずつ追っていきます。</p>
+<div class="ctrl"><span class="lab">形式：</span><span class="seg" id="fmtSeg"><button data-f="32" class="on">32ビット（単精度）</button><button data-f="16">16ビット（半精度）</button></span></div>
+<p class="small">教科書が 16 ビットで説明している場合は切り替えてください。考え方はどちらも同じです。</p>
+
+<!-- ===== 1 ===== -->
+<h2>1. 2進数の小数</h2>
+<p>10進数の 0.625 は「0.1 が 6 個、0.01 が 2 個、0.001 が 5 個」でした。2進数の小数も同じしくみで、小数点の右の桁は <b class="hl">1/2, 1/4, 1/8, …</b> の重みを持ちます。</p>
+<p>ビットをタップして <b class="hl">0.625</b> を作ってみましょう。</p>
+<div class="fbits" id="fbits"></div>
+<div class="wts"><span class="pre"></span><span>1/2<br>0.5</span><span>1/4<br>0.25</span><span>1/8<br>0.125</span><span>1/16<br>0.0625</span></div>
+<div class="formula" id="fval" style="margin-top:10px"></div>
+
+<p>重みを見て組み合わせを探すのは大変なので、ふつうは<b class="hl">「2 倍して整数部分を取り出す」</b>方法を使います。</p>
+<div class="box">
+<table class="mul">
+<tr><td class="r">0.625 × 2 =</td><td>1.25</td><td>→</td><td class="b">1</td></tr>
+<tr><td class="r">0.25 × 2 =</td><td>0.5</td><td>→</td><td class="b">0</td></tr>
+<tr><td class="r">0.5 × 2 =</td><td>1.0</td><td>→</td><td class="b">1</td><td class="nt">小数部が 0 になったら終わり</td></tr>
+</table>
+<div class="step" style="text-align:center">上から順に並べて <b class="mono">0.101</b><sub>(2)</sub></div>
+</div>
+<details class="q">
+<summary>考えてみよう：なぜ「2 倍して整数部分」で次の桁がわかるの？</summary>
+<div class="ans">
+2進数で 2 倍すると、小数点が 1 桁右にずれます（10進数で 10 倍すると小数点がずれるのと同じ）。<br>
+<span class="mono">0.101 × 2 = 1.01</span> → 小数点の左に出てきた <b class="hl">1</b> が、もともと小数第1位にあった数字です。<br>
+これをくり返すと、小数第2位、第3位…が順番に整数部分へ押し出されてきます。
+</div>
+</details>
+
+<!-- ===== 2 ===== -->
+<h2>2. 小数点を「浮かせる」</h2>
+<p>10進数では、とても小さい数や大きい数を <span class="mono hl">6.25 × 10<sup>−1</sup></span> のように<b class="hl">指数表記</b>で書きます。2進数でも同じことができます。2 倍・半分にするたびに小数点が 1 桁動きます。</p>
+<div class="formula mono shift" id="shiftView"></div>
+<div class="ctrl"><button id="shL">◀ 小数点を左へ</button><button id="shR">小数点を右へ ▶</button></div>
+<div class="step" id="shiftMsg" style="text-align:center"></div>
+<p>小数点を動かしても、指数を合わせれば値は変わりません。小数点の位置が固定されず「浮いている」ので<b class="hl">浮動小数点数</b>といいます。</p>
+<p>IEEE 754 では、<b class="hl">小数点の左が 1 だけになる形</b>（<span class="mono">1.○○○ × 2<sup>□</sup></span>）にそろえます。これを<b class="hl">正規化</b>といいます。</p>
+<div class="formula mono">0.101<sub>(2)</sub> ＝ <b>1.01</b><sub>(2)</sub> × 2<sup>−1</sup></div>
+<details class="q">
+<summary>考えてみよう：正規化すると、小数点の左はいつも何になる？</summary>
+<div class="ans">
+2進数で使える数字は 0 と 1 だけなので、正規化すると小数点の左は<b class="hl">必ず 1</b> です（0 では「正規化」になりません）。<br>
+いつも 1 だとわかっているなら、<b class="hl">わざわざ記録しなくてもよい</b>ですね。IEEE 754 ではこの 1 を省略し、その分 1 ビット多く小数部分を記録します（<b class="hl">けち表現</b>・隠れビットと呼ばれます）。
+</div>
+</details>
+
+<!-- ===== 3 ===== -->
+<h2>3. 3 つの部分に分けて記録する</h2>
+<p><span class="mono">1.01 × 2<sup>−1</sup></span> を記録するのに必要な情報は、「正か負か」「指数（−1）」「1. のあとの部分（01）」の 3 つです。IEEE 754 ではこれを次のように並べます。</p>
+<div class="layout" id="layout"></div>
+<div class="box" id="parts"></div>
+<details class="q">
+<summary>考えてみよう：指数 −1 を、2の補数でそのまま記録しないのはなぜ？</summary>
+<div class="ans" id="biasAns"></div>
+</details>
+
+<!-- ===== 4 ===== -->
+<h2>4. 0.625 の完成形</h2>
+<div class="box" id="final625"></div>
+<p>逆に、このビット列から値を読むときは次の式を使います。</p>
+<div class="formula" id="decodeFormula"></div>
+
+<!-- ===== 5 ===== -->
+<h2>5. いろいろな数で試す</h2>
+<p>10進数を入力すると、同じ手順でビット列に変換します。<b class="hl">0.1</b> も試してみてください。</p>
+<div class="inrow"><input id="numIn" inputmode="decimal" value="0.1" aria-label="10進数"><button id="numGo">変換</button></div>
+<div class="presets" id="presets"></div>
+<div class="box" id="conv"></div>
+<details class="q">
+<summary>考えてみよう：0.1 + 0.2 を計算すると、コンピュータではどうなる？</summary>
+<div class="ans">
+0.1 も 0.2 も 2進数では<b class="hl">無限に続く小数</b>なので、途中で丸めた近い値しか記録できません。小さな誤差どうしを足すため、多くのプログラミング言語で<br>
+<span class="mono hl">0.1 + 0.2 → 0.30000000000000004</span><br>
+のような結果になります（64ビットの倍精度の場合）。お金の計算などでは、整数（円・銭単位）で計算するなどの工夫が必要です。
+</div>
+</details>
+
+<!-- ===== 6 ===== -->
+<h2>6. ビット列から値を読む</h2>
+<p>ビットをタップして切り替えると、そのビット列が表す値がわかります。指数部や仮数部を変えると値がどう変わるか確かめてみましょう。</p>
+<div class="dbits" id="dbits"></div>
+<p class="small"><span class="fs">■ 符号部</span>　<span class="fe">■ 指数部</span>　<span class="fm">■ 仮数部</span></p>
+<div class="ctrl" id="dpresets"></div>
+<div class="box" id="dres"></div>
+<details>
+<summary>指数部が全部 0・全部 1 のときは？</summary>
+<div class="ans" id="special"></div>
+</details>
+
+<!-- ===== まとめ ===== -->
+<h2>まとめ</h2>
+<div class="summary" id="summary"></div>
+<table class="cmp">
+<tr><th></th><th>16ビット</th><th>32ビット</th><th>64ビット</th></tr>
+<tr><td>符号部</td><td class="v">1</td><td class="v">1</td><td class="v">1</td></tr>
+<tr><td>指数部</td><td class="v">5</td><td class="v">8</td><td class="v">11</td></tr>
+<tr><td>仮数部</td><td class="v">10</td><td class="v">23</td><td class="v">52</td></tr>
+<tr><td>バイアス</td><td class="v">15</td><td class="v">127</td><td class="v">1023</td></tr>
+<tr><td>10進での精度</td><td class="v">約3桁</td><td class="v">約7桁</td><td class="v">約16桁</td></tr>
+</table>
+
+<h2>練習問題</h2>
+<div class="ex" id="ex"></div>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const FMTS = { 32: { n: 32, e: 8, m: 23, bias: 127 }, 16: { n: 16, e: 5, m: 10, bias: 15 } };
+let F = FMTS[32];
+const P2 = k => 1n << BigInt(k);
+const minus = s => String(s).replace(/^-/, '−');
+
+/* ---------- 計算ユーティリティ ---------- */
+// num / 10^k を10進文字列に
+function fmtDec(num, k) {
+  if (k === 0) return num.toString();
+  const s = num.toString().padStart(k + 1, '0');
+  const ip = s.slice(0, s.length - k), fp = s.slice(s.length - k).replace(/0+$/, '');
+  return fp ? ip + '.' + fp : ip;
+}
+// q × 2^p を正確な10進文字列に
+function exactDec(q, p) {
+  if (p >= 0) return (q << BigInt(p)).toString();
+  return fmtDec(q * 5n ** BigInt(-p), -p);
+}
+function parseDec(str) {
+  str = str.trim()
+    .replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+    .replace(/[−ー－]/g, '-').replace(/[．。]/g, '.').replace(/＋/g, '+');
+  const mt = str.match(/^([+-]?)(\d*)(?:\.(\d*))?$/);
+  if (!mt || (mt[2] + (mt[3] || '')).length === 0) return null;
+  const ip = mt[2] || '0', fp = mt[3] || '';
+  if (ip.length + fp.length > 24) return null;
+  return { neg: mt[1] === '-', N: BigInt(ip + fp), D: 10n ** BigInt(fp.length), k: fp.length };
+}
+// IEEE 754 へ変換（最近接偶数丸め）
+function encode(x) {
+  const { N, D } = x, r = { sign: x.neg ? 1 : 0 };
+  if (N === 0n) { r.zero = true; return r; }
+  const ge = E => E >= 0 ? N >= (D << BigInt(E)) : (N << BigInt(-E)) >= D;
+  let E = N.toString(2).length - D.toString(2).length;
+  while (!ge(E)) E--;
+  while (ge(E + 1)) E++;
+  r.E0 = E;
+  let num, den;
+  if (F.m - E >= 0) { num = N << BigInt(F.m - E); den = D; } else { num = N; den = D << BigInt(E - F.m); }
+  let q = num / den; const rem = num % den;
+  r.inexact = rem !== 0n;
+  if (2n * rem > den || (2n * rem === den && (q & 1n))) q++;
+  if (q === P2(F.m + 1)) { q >>= 1n; E++; }
+  r.E = E; r.q = q;
+  if (E > F.bias) { r.over = true; return r; }
+  if (E < 1 - F.bias) { r.under = true; return r; }
+  r.expRaw = E + F.bias;
+  r.expBits = r.expRaw.toString(2).padStart(F.e, '0');
+  r.mantBits = (q - P2(F.m)).toString(2).padStart(F.m, '0');
+  r.bits = r.sign + r.expBits + r.mantBits;
+  r.stored = exactDec(q, E - F.m);
+  return r;
+}
+// 2進展開（×2 の手順・くり返し検出つき）
+function binExpand(x, maxSteps) {
+  const { N, D, k } = x;
+  const intBin = (N / D).toString(2);
+  let n = N % D;
+  const steps = [], bits = [], seen = new Map();
+  let cyc = -1;
+  while (n !== 0n && bits.length < maxSteps) {
+    const key = n.toString();
+    if (seen.has(key)) { cyc = seen.get(key); break; }
+    seen.set(key, bits.length);
+    const d2 = n * 2n, b = d2 >= D ? 1 : 0;
+    steps.push({ from: fmtDec(n, k), to: fmtDec(d2, k), b });
+    bits.push(b);
+    n = d2 - (b ? D : 0n);
+  }
+  return { intBin, bits, steps, cyc, end: n === 0n, last: fmtDec(n, k) };
+}
+// 有効数字のビット列（先頭の1より後ろ）を limit 桁ぶん
+function sigAfter(x, limit) {
+  const { N, D } = x;
+  let intBin = (N / D).toString(2), n = N % D, frac = '';
+  const need = F.bias + F.m + 16;
+  while (frac.length < need && n !== 0n) { n *= 2n; if (n >= D) { frac += '1'; n -= D; } else frac += '0'; }
+  let after;
+  if (intBin !== '0') after = intBin.slice(1) + frac;
+  else after = frac.slice(frac.indexOf('1') + 1);
+  const more = after.length > limit || n !== 0n;
+  return { s: after.slice(0, limit), more };
+}
+const fieldStr = (s, e, m) => `<span class="bstr mono"><span class="fs">${s}</span><span class="fe">${e}</span><span class="fm">${m}</span></span>`;
+const hexOf = bits => '0x' + BigInt('0b' + bits).toString(16).toUpperCase().padStart(bits.length / 4, '0');
+const pow2 = e => `2<sup>${minus(e)}</sup>`;
+
+/* ---------- 1. 2進数の小数 ---------- */
+let fb = 0;
+function upd1() {
+  $('fbits').innerHTML = '<span class="pre">0.</span>' + [3, 2, 1, 0].map(i =>
+    `<button data-i="${i}" class="${(fb >> i) & 1 ? 'on' : ''}">${(fb >> i) & 1}</button>`).join('');
+  const w = ['0.5', '0.25', '0.125', '0.0625'];
+  const terms = [3, 2, 1, 0].filter(i => (fb >> i) & 1).map(i => w[3 - i]);
+  const v = fb / 16;
+  $('fval').innerHTML = `${terms.length ? terms.join(' ＋ ') : '0'} ＝ <b>${v}</b>` +
+    (v === 0.625 ? `<br><span class="ok">✓ 0.625 ＝ 0.101<sub>(2)</sub></span>` : '');
+}
+$('fbits').addEventListener('click', e => {
+  const i = e.target.getAttribute('data-i');
+  if (i !== null) { fb ^= 1 << +i; upd1(); }
+});
+upd1();
+
+/* ---------- 2. 小数点を動かす ---------- */
+let sk = 0; // 0.101 = (表示) × 2^sk
+function upd2() {
+  const after = 3 + sk; // 小数点以下の桁数
+  let s = '101'.padStart(after + 1, '0');
+  const ip = s.slice(0, s.length - after), fp = s.slice(s.length - after);
+  const body = fp ? `${ip}<span class="pt">.</span>${fp}` : `${ip}<span class="pt">.</span>`;
+  $('shiftView').innerHTML = `${body} × 2<sup>${minus(sk)}</sup>`;
+  const mant = 5 / 2 ** (3 + sk);
+  $('shiftMsg').innerHTML = `${mant} × ${pow2(sk)} ＝ ${mant} × ${2 ** sk} ＝ <b>0.625</b>` +
+    (sk === -1 ? `<br><span class="ok">← 小数点の左が 1 だけ。この形が「正規化」</span>` : '');
+  $('shL').disabled = sk >= 2; $('shR').disabled = sk <= -3;
+}
+$('shL').onclick = () => { if (sk < 2) { sk++; upd2(); } };
+$('shR').onclick = () => { if (sk > -3) { sk--; upd2(); } };
+upd2();
+
+/* ---------- 3・4. 0.625 ---------- */
+function render34() {
+  const r = encode(parseDec('0.625'));
+  $('layout').innerHTML =
+    `<div class="s"><b>符号部</b>1ビット</div>` +
+    `<div class="e" style="flex:${F.e}"><b>指数部</b>${F.e}ビット</div>` +
+    `<div class="m" style="flex:${F.m}"><b>仮数部</b>${F.m}ビット</div>`;
+  $('parts').innerHTML =
+    `<div class="step"><b class="fs">① 符号部</b>：正なら 0、負なら 1 → 0.625 は正なので <b class="mono fs">0</b></div>` +
+    `<div class="step"><b class="fe">② 指数部</b>：指数 −1 に <b>${F.bias}</b> を足した値を${F.e}ビットの2進数で記録<br>` +
+    `　−1 ＋ ${F.bias} ＝ ${r.expRaw} → <b class="mono fe">${r.expBits}</b></div>` +
+    `<div class="step">　この ${F.bias} を<b>バイアス</b>といいます（${F.bias} ＝ 2<sup>${F.e - 1}</sup> − 1。指数部${F.e}ビットのちょうど真ん中あたり）。</div>` +
+    `<div class="step"><b class="fm">③ 仮数部</b>：<span class="mono">1.<u>01</u></span> の<b>小数点より右だけ</b>を左詰めで記録し、残りは 0 で埋める<br>` +
+    `　→ <b class="mono fm">${r.mantBits}</b></div>`;
+  $('biasAns').innerHTML =
+    `指数部は −${F.bias - 1}〜${F.bias} のような負の値も取ります。バイアス ${F.bias} を足しておくと、指数部は<b class="hl">いつも 0 以上の整数</b>になり、` +
+    `<b class="hl">指数が大きいほど指数部のビット列も大きい</b>という順序になります。<br>` +
+    `すると、（正の数どうしなら）ビット列全体をふつうの整数として大小比較するだけで、浮動小数点数の大小がわかります。2の補数だと負の指数の先頭が 1 になり、この順序がくずれてしまいます。`;
+  $('final625').innerHTML =
+    `<div class="step"><b>0.625</b> → <span class="mono">0.101<sub>(2)</sub></span> → <span class="mono">1.01 × 2<sup>−1</sup></span></div>` +
+    `<div class="big">${fieldStr(r.sign, r.expBits, r.mantBits)}</div>` +
+    `<table class="cmp"><tr><td class="fs">符号部</td><td class="v mono fs">${r.sign}</td><td>正</td></tr>` +
+    `<tr><td class="fe">指数部</td><td class="v mono fe">${r.expBits}</td><td>${r.expRaw} − ${F.bias} ＝ −1</td></tr>` +
+    `<tr><td class="fm">仮数部</td><td class="v mono fm" style="word-break:break-all">${r.mantBits}</td><td>1.01</td></tr></table>` +
+    `<div class="step" style="text-align:center">16進数で書くと <b class="mono">${hexOf(r.bits)}</b></div>`;
+  $('decodeFormula').innerHTML =
+    `値 ＝ (−1)<sup><span class="fs">符号部</span></sup> × <span class="fm">1.仮数部</span><sub>(2)</sub> × 2<sup><span class="fe">指数部</span> − ${F.bias}</sup><br>` +
+    `<span style="font-size:13px">0.625 なら (−1)<sup>0</sup> × 1.01<sub>(2)</sub> × 2<sup>${r.expRaw} − ${F.bias}</sup> ＝ 1.25 × 2<sup>−1</sup> ＝ 0.625</span>`;
+  $('special').innerHTML =
+    `・指数部が<b class="hl">全部 0</b>：仮数部も全部 0 なら <b class="hl">0</b>（符号部が 1 なら −0）。0 は「1.○○」の形にできないので特別扱いです。仮数部が 0 以外なら、0 にとても近い数を表す<b class="hl">非正規化数</b>になります。<br>` +
+    `・指数部が<b class="hl">全部 1</b>：仮数部が全部 0 なら <b class="hl">無限大（±∞）</b>、それ以外は <b class="hl">NaN</b>（数ではない、0÷0 の結果など）。<br>` +
+    `そのため、ふつうの数に使える指数部は 1〜${2 ** F.e - 2}、指数は <b class="hl">${minus(1 - F.bias)}〜${F.bias}</b> です。`;
+  $('summary').innerHTML =
+    `・2進数の小数は「<b>2 倍して整数部分</b>」をくり返して求める<br>` +
+    `・<b>1.○○ × 2<sup>□</sup></b> の形に<b>正規化</b>する<br>` +
+    `・<b class="fs">符号部</b>：正 0／負 1<br>` +
+    `・<b class="fe">指数部</b>：指数 ＋ <b>${F.bias}</b>（バイアス）を ${F.e} ビットで<br>` +
+    `・<b class="fm">仮数部</b>：<b>先頭の 1 を省いた</b>小数点以下を ${F.m} ビットで左詰め<br>` +
+    `・0.1 のように 2進数で割り切れない数は<b>丸められて誤差</b>が出る`;
+}
+
+/* ---------- 5. 変換器 ---------- */
+const PRESETS = ['0.625', '-0.625', '5.75', '0.1', '13.25', '0.3'];
+$('presets').innerHTML = PRESETS.map(p => `<button data-v="${p}">${minus(p)}</button>`).join('');
+$('presets').addEventListener('click', e => {
+  const v = e.target.getAttribute('data-v');
+  if (v !== null) { $('numIn').value = minus(v); conv(); }
+});
+$('numGo').onclick = conv;
+$('numIn').addEventListener('keydown', e => { if (e.key === 'Enter') conv(); });
+
+function binDisplay(ex) {
+  let s = ex.intBin + '.';
+  if (ex.cyc >= 0) {
+    const pre = ex.bits.slice(0, ex.cyc).join(''), rep = ex.bits.slice(ex.cyc).join('');
+    s += pre + `<span class="rep">${rep}</span>${rep}${rep}…`;
+  } else {
+    s += ex.bits.join('') || '0';
+    if (!ex.end) s += '…';
+  }
+  return s;
+}
+function conv() {
+  const x = parseDec($('numIn').value);
+  const out = $('conv');
+  if (!x) { out.innerHTML = '<div class="step err">10進数（例：0.625、−5.75）を入力してください。</div>'; return; }
+  const r = encode(x);
+  const val = (x.neg ? '−' : '') + fmtDec(x.N, x.k);
+  if (r.zero) {
+    out.innerHTML = `<div class="step"><b>0</b> は「1.○○ × 2<sup>□</sup>」の形にできないので特別扱いです。<b>指数部も仮数部もすべて 0</b> で表します。</div>` +
+      `<div class="big">${fieldStr(r.sign, '0'.repeat(F.e), '0'.repeat(F.m))}</div>`;
+    return;
+  }
+  if (r.over) { out.innerHTML = `<div class="step err">${val} は大きすぎて ${F.n} ビットでは表せません（オーバーフロー → ∞ になります）。</div>`; return; }
+  if (r.under) { out.innerHTML = `<div class="step err">${val} は 0 に近すぎて、このページで扱う正規化数では表せません（非正規化数または 0 になります）。</div>`; return; }
+
+  const ex = binExpand(x, 10);
+  let h = '';
+  // ①
+  h += `<div class="step"><b>① 2進数にする</b>（${x.neg ? '符号はあとで考え、' : ''}整数部分 ${(x.N / x.D).toString()} → <span class="mono">${ex.intBin}</span>）</div>`;
+  if (ex.steps.length) {
+    h += '<table class="mul">';
+    ex.steps.forEach((st, i) => {
+      const cls = ex.cyc >= 0 && i === ex.cyc ? ' class="cyc"' : '';
+      h += `<tr${cls}><td class="r">${st.from} × 2 =</td><td>${st.to}</td><td>→</td><td class="b">${st.b}</td></tr>`;
+    });
+    if (ex.cyc >= 0) h += `<tr><td class="r" colspan="5" style="text-align:center">${ex.last} に戻った → <b>以下くり返し</b>（色つきの行から）</td></tr>`;
+    else if (!ex.end) h += `<tr><td colspan="5" style="text-align:center">…（まだ続く）</td></tr>`;
+    h += '</table>';
+  }
+  h += `<div class="step" style="text-align:center"><span class="mono">${val.replace('−', '')} ＝ ${binDisplay(ex)}</span><sub>(2)</sub></div>`;
+  if (ex.cyc >= 0) h += `<div class="step">2進数では<b>終わらない小数（循環小数）</b>になります。上線の部分がくり返します。</div>`;
+  // ②
+  const sig = sigAfter(x, F.m + 6);
+  let sigStr = sig.more ? sig.s + '…' : (sig.s.replace(/0+$/, '') || '0');
+  h += `<div class="step"><b>② 正規化</b>：<span class="mono" style="word-break:break-all">1.${sigStr} × ${pow2(r.E0)}</span></div>`;
+  // ③〜⑤
+  h += `<div class="step"><b class="fs">③ 符号部</b>：${x.neg ? '負なので' : '正なので'} <b class="mono fs">${r.sign}</b></div>`;
+  h += `<div class="step"><b class="fe">④ 指数部</b>：${minus(r.E)} ＋ ${F.bias} ＝ ${r.expRaw} → <b class="mono fe">${r.expBits}</b></div>`;
+  h += `<div class="step"><b class="fm">⑤ 仮数部</b>：1. のあとを ${F.m} ビット → <b class="mono fm" style="word-break:break-all">${r.mantBits}</b>`;
+  if (r.inexact) h += `<br>　${F.m} ビットに入りきらないので、${F.m + 1} ビット目以降を<b>丸め</b>ました${r.E !== r.E0 ? '（繰り上がりで指数も 1 増えました）' : ''}`;
+  h += `</div>`;
+  h += `<div class="big">${fieldStr(r.sign, r.expBits, r.mantBits)}<br><span class="mono" style="font-size:13px">${hexOf(r.bits)}</span></div>`;
+  // 誤差
+  const stored = (x.neg ? '−' : '') + r.stored;
+  if (r.inexact) {
+    h += `<div class="step"><b>実際に記録される値</b>：<br><span class="mono" style="word-break:break-all">${stored}</span><br>` +
+      `<span class="err">入力した ${val} とぴったり同じではありません（<b>丸め誤差</b>）。</span></div>`;
+  } else {
+    h += `<div class="step"><b>実際に記録される値</b>：${stored}　<span class="ok">✓ 誤差なし</span></div>`;
+  }
+  out.innerHTML = h;
+}
+
+/* ---------- 6. 復元 ---------- */
+let dbits = '';
+function fieldOf(i) { return i === 0 ? 's' : i <= F.e ? 'e' : 'm'; }
+function upd6() {
+  $('dbits').innerHTML = [...dbits].map((b, i) =>
+    `<button data-i="${i}" class="${fieldOf(i)}${b === '1' ? ' on' : ''}">${b}</button>`).join('');
+  const s = +dbits[0], eb = dbits.slice(1, 1 + F.e), mb = dbits.slice(1 + F.e);
+  const eRaw = parseInt(eb, 2), mRaw = BigInt('0b' + mb);
+  const sg = s ? '−' : '';
+  let h = `<div class="big">${fieldStr(s, eb, mb)}<br><span class="mono" style="font-size:13px">${hexOf(dbits)}</span></div>`;
+  if (eRaw === 2 ** F.e - 1) {
+    h += `<div class="step">指数部が全部 1 → ${mRaw === 0n ? `<b>${s ? '−' : '＋'}∞（無限大）</b>` : '<b>NaN</b>（数ではない）'}</div>`;
+  } else if (eRaw === 0) {
+    if (mRaw === 0n) h += `<div class="step">指数部・仮数部が全部 0 → <b>${sg}0</b></div>`;
+    else h += `<div class="step">指数部が全部 0 で仮数部が 0 以外 → <b>非正規化数</b>（先頭を 0. とみなす特別な形）<br>` +
+      `値 ＝ ${sg}0.${mb.replace(/0+$/, '')}<sub>(2)</sub> × ${pow2(1 - F.bias)} ＝ <span class="mono" style="word-break:break-all">${sg}${exactDec(mRaw, 1 - F.bias - F.m)}</span></div>`;
+  } else {
+    const E = eRaw - F.bias, mt = mb.replace(/0+$/, '') || '0';
+    const val = exactDec(P2(F.m) + mRaw, E - F.m);
+    h += `<div class="step"><b class="fs">符号部</b> ${s} → ${s ? '負' : '正'}</div>` +
+      `<div class="step"><b class="fe">指数部</b> ${eb} ＝ ${eRaw} → 指数 ${eRaw} − ${F.bias} ＝ <b>${minus(E)}</b></div>` +
+      `<div class="step"><b class="fm">仮数部</b> → 先頭に 1. をつけて <b class="mono">1.${mt}</b><sub>(2)</sub></div>` +
+      `<div class="formula" style="word-break:break-all">${sg}1.${mt}<sub>(2)</sub> × ${pow2(E)} ＝ <b>${sg}${val}</b></div>`;
+  }
+  $('dres').innerHTML = h;
+}
+$('dbits').addEventListener('click', e => {
+  const i = e.target.getAttribute('data-i');
+  if (i === null) return;
+  const a = [...dbits]; a[+i] = a[+i] === '1' ? '0' : '1'; dbits = a.join(''); upd6();
+});
+const DPRE = ['0.625', '1', '-2.5', '0.1'];
+$('dpresets').innerHTML = DPRE.map(p => `<button data-v="${p}">${minus(p)}</button>`).join('') + '<button data-v="0">クリア</button>';
+$('dpresets').addEventListener('click', e => {
+  const v = e.target.getAttribute('data-v');
+  if (v === null) return;
+  const r = encode(parseDec(v));
+  dbits = r.zero ? '0'.repeat(F.n) : r.bits; upd6();
+});
+
+/* ---------- 練習問題 ---------- */
+function renderEx() {
+  const ans = (v) => {
+    const x = parseDec(v), r = encode(x), ex = binExpand(x, 40), sig = sigAfter(x, F.m);
+    return `${minus(v).replace('−', '')} ＝ <span class="mono">${binDisplay(ex)}</span><sub>(2)</sub> ＝ <span class="mono">1.${sig.s.replace(/0+$/, '') || '0'}</span> × ${pow2(r.E)}<br>` +
+      `符号部 <span class="mono fs">${r.sign}</span>（${x.neg ? '負' : '正'}）、指数部 ${minus(r.E)} ＋ ${F.bias} ＝ ${r.expRaw} → <span class="mono fe">${r.expBits}</span><br>` +
+      `<b class="hl">${fieldStr(r.sign, r.expBits, r.mantBits)}</b>`;
+  };
+  const q3 = encode(parseDec('-1.5'));
+  const q3s = q3.bits;
+  $('ex').innerHTML =
+    `<details><summary>問1　−0.625 を ${F.n} ビットの浮動小数点数で表しなさい。</summary><div class="ans">${ans('-0.625')}<br>（0.625 との違いは符号部だけ）</div></details>` +
+    `<details><summary>問2　5.75 を ${F.n} ビットの浮動小数点数で表しなさい。</summary><div class="ans">${ans('5.75')}</div></details>` +
+    `<details><summary>問3　次のビット列が表す10進数を求めなさい。<br><span style="margin-left:1.2em">${fieldStr(q3s[0], q3s.slice(1, 1 + F.e), q3s.slice(1 + F.e))}</span></summary><div class="ans">` +
+    `符号部 1 → 負<br>指数部 ${q3.expBits} ＝ ${q3.expRaw} → ${q3.expRaw} − ${F.bias} ＝ 0<br>仮数部 → 1.1<sub>(2)</sub> ＝ 1.5<br>` +
+    `−1.5 × 2<sup>0</sup> ＝ <b class="hl">−1.5</b></div></details>` +
+    `<details><summary>問4　0.1 を浮動小数点数で記録すると誤差が出る理由を説明しなさい。</summary><div class="ans">` +
+    `0.1 を2進数にすると 0.0<span class="rep">0011</span>0011… と<b class="hl">無限に続く循環小数</b>になる。仮数部は ${F.m} ビットしかないので、途中で丸めた近い値しか記録できないから。<br>` +
+    `（0.625 ＝ 1/2 ＋ 1/8 のように、分母が 2 のべき乗の分数で表せる数だけが2進数で割り切れる）</div></details>` +
+    `<details><summary>問5　仮数部に「1.」の 1 を記録しない理由を説明しなさい。</summary><div class="ans">` +
+    `正規化すると小数点の左は必ず 1 になるので、記録しなくても復元できる。その 1 ビット分、小数点以下を多く記録でき、<b class="hl">精度が上がる</b>から。</div></details>`;
+}
+
+/* ---------- 形式切り替え ---------- */
+function setFormat(n) {
+  F = FMTS[n];
+  document.querySelectorAll('#fmtSeg button').forEach(b => b.classList.toggle('on', +b.dataset.f === n));
+  $('dbits').style.gridTemplateColumns = `repeat(${Math.min(F.n, 16)},minmax(0,1fr))`;
+  render34();
+  conv();
+  dbits = encode(parseDec('0.625')).bits; upd6();
+  renderEx();
+}
+$('fmtSeg').addEventListener('click', e => {
+  const f = e.target.getAttribute('data-f');
+  if (f !== null) setFormat(+f);
+});
+setFormat(32);
+</script>
+</body>
+</html>
